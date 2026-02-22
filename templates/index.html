@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Головна - Ресторан{% endblock %}
+
+{% block content %}
+<!-- Hero секція -->
+<div class="hero-section mb-5 p-5 rounded-4 text-white position-relative overflow-hidden">
+    <div class="position-relative" style="z-index:1">
+        <h1 class="display-5 fw-bold">Ласкаво просимо до нашого ресторану!</h1>
+        <p class="lead mb-4">Смачна їжа, приготована з любов'ю</p>
+        <div class="d-flex gap-3 flex-wrap">
+            <a href="{{ url_for('menu') }}" class="btn btn-light btn-lg fw-semibold">
+                <i class="bi bi-grid-fill me-2"></i>Переглянути меню
+            </a>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('reservation') }}" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-calendar-check me-2"></i>Забронювати столик
+            </a>
+            {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-person-plus me-2"></i>Зареєструватись
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Фільтр по категоріях -->
+{% if categories %}
+<div class="mb-4">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <a href="{{ url_for('index') }}"
+           class="btn btn-sm {% if not selected_category %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            Всі
+        </a>
+        {% for category in categories %}
+        <a href="{{ url_for('index') }}?category={{ category }}"
+           class="btn btn-sm {% if selected_category == category %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            {{ category }}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Заголовок -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">
+        {% if selected_category %}{{ selected_category }}
+        {% else %}Наше меню{% endif %}
+    </h2>
+    <a href="{{ url_for('menu') }}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-grid me-1"></i>Повне меню
+    </a>
+</div>
+
+<!-- Страви -->
+{% if dishes %}
+<div class="row g-4">
+    {% for dish in dishes %}
+    <div class="col-md-4 mb-2">
+        <div class="card h-100 border-0 shadow-sm dish-card">
+            <div class="overflow-hidden" style="height:200px;border-radius:12px 12px 0 0;">
+                <img src="{{ dish.image }}" class="w-100 h-100 dish-img"
+                     alt="{{ dish.name }}" style="object-fit:cover;">
+            </div>
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                    <h5 class="card-title fw-bold mb-0">{{ dish.name }}</h5>
+                    <span class="badge text-bg-light ms-2 text-nowrap" style="font-size:.7rem">{{ dish.category }}</span>
+                </div>
+                <p class="card-text text-muted small flex-grow-1">
+                    {{ dish.description[:90] }}{% if dish.description|length > 90 %}…{% endif %}
+                </p>
+                <div class="d-flex align-items-center justify-content-between mt-2">
+                    <h5 class="text-primary fw-bold mb-0">{{ "%.2f"|format(dish.price) }} ₴</h5>
+                    <div class="d-flex gap-1">
+                        <a href="{{ url_for('dish_detail', dish_id=dish.id) }}"
+                           class="btn btn-outline-primary btn-sm">Детальніше</a>
+                        {% if current_user.is_authenticated %}
+                        <form action="{{ url_for('add_to_cart', dish_id=dish.id) }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="bi bi-cart-plus"></i>
+                            </button>
+                        </form>
+                        {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-cart-plus"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    {% if selected_category %}
+        У категорії "{{ selected_category }}" поки що немає страв.
+        <a href="{{ url_for('index') }}" class="alert-link">Показати всі</a>
+    {% else %}
+        Меню поки що порожнє. Незабаром тут з'являться смачні страви!
+    {% endif %}
+</div>
+{% endif %}
+
+<style>
+.hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 220px;
+}
+.hero-section::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&q=60') center/cover;
+    opacity: 0.15;
+}
+.dish-card { border-radius: 12px; transition: transform .2s, box-shadow .2s; }
+.dish-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,.12) !important; }
+.dish-img { transition: transform .3s; }
+.dish-card:hover .dish-img { transform: scale(1.05); }
+</style>
+{% endblock %}

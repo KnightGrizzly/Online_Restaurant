@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Редагувати профіль{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-7">
+
+<div class="profile-edit-card p-4 p-md-5">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a href="{{ url_for('profile') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <h3 class="mb-0 fw-bold">Редагувати профіль</h3>
+    </div>
+
+    <form method="POST" action="" enctype="multipart/form-data" novalidate>
+        {{ form.hidden_tag() }}
+
+        <!-- ======= АВАТАРКА ======= -->
+        <div class="text-center mb-4">
+            <div class="edit-avatar-wrap mx-auto mb-3" id="avatarPreviewWrap">
+                {% if current_user.avatar %}
+                    <img src="{{ current_user.avatar }}" class="edit-avatar" id="avatarPreview" alt="Аватар">
+                {% else %}
+                    <div class="edit-avatar-letter" id="avatarLetter">
+                        {{ current_user.username[0].upper() }}
+                    </div>
+                    <img src="" class="edit-avatar d-none" id="avatarPreview" alt="">
+                {% endif %}
+                <label for="avatar_file" class="edit-avatar-overlay" title="Завантажити фото">
+                    <i class="bi bi-camera-fill"></i>
+                    <span>Змінити фото</span>
+                </label>
+            </div>
+
+            <!-- Прихований input для файлу -->
+            <input type="file" name="avatar_file" id="avatar_file"
+                   class="d-none" accept="image/*" onchange="previewAvatar(this)">
+
+            <p class="text-muted small mb-1">або вставте URL зображення нижче</p>
+
+            <!-- URL аватарки -->
+            <div class="col-10 mx-auto">
+                {{ form.avatar(class="form-control form-control-sm text-center",
+                               placeholder="https://example.com/photo.jpg",
+                               id="avatarUrlInput",
+                               oninput="previewFromUrl(this.value)") }}
+            </div>
+        </div>
+
+        <hr class="mb-4">
+
+        <!-- ======= ІМ'Я ======= -->
+        <div class="mb-4">
+            {{ form.username.label(class="form-label fw-semibold") }}
+            {{ form.username(class="form-control form-control-lg" + (" is-invalid" if form.username.errors else "")) }}
+            {% if form.username.errors %}
+                <div class="invalid-feedback">
+                    {% for e in form.username.errors %}{{ e }}{% endfor %}
+                </div>
+            {% else %}
+                <div class="form-text">Від 2 до 50 символів. Видно всім.</div>
+            {% endif %}
+        </div>
+
+        <!-- ======= БІО ======= -->
+        <div class="mb-4">
+            {{ form.bio.label(class="form-label fw-semibold") }}
+            {{ form.bio(class="form-control" + (" is-invalid" if form.bio.errors else ""),
+                        rows="3",
+                        placeholder="Розкажіть трохи про себе…",
+                        maxlength="300",
+                        id="bioField",
+                        oninput="updateCounter()") }}
+            {% if form.bio.errors %}
+                <div class="invalid-feedback">
+                    {% for e in form.bio.errors %}{{ e }}{% endfor %}
+                </div>
+            {% else %}
+                <div class="d-flex justify-content-end">
+                    <small class="text-muted"><span id="bioCounter">{{ (current_user.bio or '')|length }}</span>/300</small>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- ======= КНОПКИ ======= -->
+        <div class="d-flex gap-3">
+            {{ form.submit(class="btn btn-primary btn-lg px-5") }}
+            <a href="{{ url_for('profile') }}" class="btn btn-outline-secondary btn-lg">Скасувати</a>
+        </div>
+
+    </form>
+</div>
+
+</div>
+</div>
+
+<style>
+.profile-edit-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    border: 1px solid rgba(102,126,234,0.1);
+}
+.edit-avatar-wrap {
+    position: relative;
+    width: 130px; height: 130px;
+    cursor: pointer;
+}
+.edit-avatar {
+    width: 130px; height: 130px;
+    border-radius: 50%; object-fit: cover;
+    border: 4px solid white;
+    box-shadow: 0 4px 15px rgba(102,126,234,0.3);
+}
+.edit-avatar-letter {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    color: white; font-size: 3.2rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+}
+.edit-avatar-overlay {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.45);
+    color: white;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px; font-size: 0.8rem; font-weight: 600;
+    opacity: 0; transition: opacity 0.3s;
+    cursor: pointer;
+}
+.edit-avatar-overlay i { font-size: 1.5rem; }
+.edit-avatar-wrap:hover .edit-avatar-overlay { opacity: 1; }
+</style>
+
+<script>
+function previewAvatar(input) {
+    if (!input.files || !input.files[0]) return;
+    const reader = new FileReader();
+    reader.onload = e => showPreview(e.target.result);
+    reader.readAsDataURL(input.files[0]);
+}
+function previewFromUrl(url) {
+    if (url.startsWith('http')) showPreview(url);
+}
+function showPreview(src) {
+    const img = document.getElementById('avatarPreview');
+    const letter = document.getElementById('avatarLetter');
+    img.src = src;
+    img.classList.remove('d-none');
+    if (letter) letter.classList.add('d-none');
+}
+function updateCounter() {
+    document.getElementById('bioCounter').textContent =
+        document.getElementById('bioField').value.length;
+}
+</script>
+
+{% endblock %}

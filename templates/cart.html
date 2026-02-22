@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Кошик{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-cart"></i> Мій кошик</h2>
+
+{% if cart_items %}
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Страва</th>
+                        <th>Ціна</th>
+                        <th>Кількість</th>
+                        <th>Підсумок</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="{{ item.dish.image }}" alt="{{ item.dish.name }}" 
+                                     class="rounded me-2" style="width: 50px; height: 50px; object-fit: cover;">
+                                <div>
+                                    <strong>{{ item.dish.name }}</strong><br>
+                                    <small class="text-muted">{{ item.dish.category }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ "%.2f"|format(item.dish.price) }} грн</td>
+                        <td>{{ item.quantity }}</td>
+                        <td><strong>{{ "%.2f"|format(item.subtotal) }} грн</strong></td>
+                        <td>
+                            <a href="{{ url_for('remove_from_cart', dish_id=item.dish.id) }}" 
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Видалити цей товар з кошика?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end"><strong>Загальна сума:</strong></td>
+                        <td colspan="2"><h4 class="text-primary mb-0">{{ "%.2f"|format(total) }} грн</h4></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        
+        <div class="d-flex justify-content-between mt-3">
+            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Продовжити покупки
+            </a>
+            <form action="{{ url_for('checkout') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <button type="submit" class="btn btn-success btn-lg">
+                    <i class="bi bi-check-circle"></i> Оформити замовлення
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">
+    <h4>Ваш кошик порожній</h4>
+    <p>Додайте страви з нашого меню, щоб зробити замовлення.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Переглянути меню</a>
+</div>
+{% endif %}
+{% endblock %}

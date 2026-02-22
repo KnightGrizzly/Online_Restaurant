@@ -1,0 +1,126 @@
+# ===========================
+# Python
+# ===========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ===========================
+# Virtual Environment
+# ===========================
+venv/
+env/
+ENV/
+.venv/
+
+# ===========================
+# Flask / Werkzeug
+# ===========================
+instance/
+.webassets-cache
+flask_session/
+
+# ===========================
+# Змінні середовища (КРИТИЧНО!)
+# ===========================
+.env
+.env.local
+.env.production
+.env.staging
+*.env
+config_local.py
+
+# ===========================
+# База даних
+# ===========================
+*.db
+*.sqlite
+*.sqlite3
+# Бекапи бази
+*.dump
+*.sql.gz
+*.backup
+
+# ===========================
+# Секретні та конфігураційні файли
+# ===========================
+config_production.py
+secrets.py
+# Якщо зберігаєте паролі в окремому файлі
+passwords.txt
+credentials.json
+
+# ===========================
+# Логи (містять чутливу інформацію)
+# ===========================
+*.log
+logs/
+app.log
+error.log
+
+# ===========================
+# Завантажені файли користувачів
+# ===========================
+static/uploads/
+static/avatars/
+uploads/
+media/
+
+# ===========================
+# IDE
+# ===========================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.orig
+
+# ===========================
+# OS
+# ===========================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ===========================
+# Тести та coverage
+# ===========================
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ===========================
+# Документи з паролями (у вас є такі файли!)
+# ===========================
+SECURITY_ANALYSIS.md
+SECURITY_GUIDE.md
+SECURITY_CHECKLIST.md
+FIX_CSRF_ERROR.md
+FIX_ENCODING_ERROR.md
+QUICKSTART.md
+EMAIL_VALIDATOR_GUIDE.md
+VALIDATION_INFO.md

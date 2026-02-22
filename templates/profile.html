@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+{% block title %}Профіль — {{ current_user.username }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+    <!-- ======= ЛІВА КОЛОНКА: картка профілю ======= -->
+    <div class="col-lg-4">
+        <div class="profile-card text-center p-4">
+            <!-- Аватарка -->
+            <div class="profile-avatar-wrap mx-auto mb-3">
+                {% if current_user.avatar %}
+                    <img src="{{ current_user.avatar }}" class="profile-avatar" alt="Аватар">
+                {% else %}
+                    <div class="profile-avatar-letter">
+                        {{ current_user.username[0].upper() }}
+                    </div>
+                {% endif %}
+                <a href="{{ url_for('profile_edit') }}" class="profile-avatar-edit" title="Редагувати">
+                    <i class="bi bi-camera-fill"></i>
+                </a>
+            </div>
+
+            <h3 class="fw-bold mb-1">{{ current_user.username }}</h3>
+            {% if current_user.is_admin %}
+                <span class="badge-role badge-admin mb-2">👑 Адміністратор</span>
+            {% else %}
+                <span class="badge-role badge-user mb-2">👤 Користувач</span>
+            {% endif %}
+
+            {% if current_user.bio %}
+                <p class="text-muted mt-2 mb-3 px-2" style="font-size:.95rem">{{ current_user.bio }}</p>
+            {% else %}
+                <p class="text-muted mt-2 mb-3" style="font-size:.9rem">
+                    <i class="bi bi-pencil-square"></i> Додайте опис про себе
+                </p>
+            {% endif %}
+
+            <div class="profile-info-row">
+                <i class="bi bi-envelope-fill"></i>
+                <span>{{ current_user.email }}</span>
+            </div>
+            <div class="profile-info-row">
+                <i class="bi bi-calendar3"></i>
+                <span>З нами з {{ current_user.created_at.strftime('%d.%m.%Y') }}</span>
+            </div>
+
+            <a href="{{ url_for('profile_edit') }}" class="btn btn-primary w-100 mt-4">
+                <i class="bi bi-pencil-fill me-1"></i> Редагувати профіль
+            </a>
+            <a href="{{ url_for('reservation') }}" class="btn btn-outline-primary w-100 mt-2">
+                <i class="bi bi-calendar-check me-1"></i> Забронювати столик
+            </a>
+        </div>
+    </div>
+
+    <!-- ======= ПРАВА КОЛОНКА ======= -->
+    <div class="col-lg-8">
+
+        <!-- Статистика -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-3">
+                <div class="stat-mini-card">
+                    <div class="stat-mini-icon" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+                        <i class="bi bi-bag-check-fill"></i>
+                    </div>
+                    <div>
+                        <div class="stat-mini-value">{{ orders|length }}</div>
+                        <div class="stat-mini-label">Замовлень</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="stat-mini-card">
+                    <div class="stat-mini-icon" style="background:linear-gradient(135deg,#f7971e,#ffd200)">
+                        <i class="bi bi-cash-stack"></i>
+                    </div>
+                    <div>
+                        <div class="stat-mini-value">{{ "%.0f"|format(total_spent) }} ₴</div>
+                        <div class="stat-mini-label">Витрачено</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="stat-mini-card">
+                    <div class="stat-mini-icon" style="background:linear-gradient(135deg,#11998e,#38ef7d)">
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <div>
+                        <div class="stat-mini-value">{{ reviews|length }}</div>
+                        <div class="stat-mini-label">Відгуків</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="stat-mini-card">
+                    <div class="stat-mini-icon" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">
+                        <i class="bi bi-calendar-check-fill"></i>
+                    </div>
+                    <div>
+                        <div class="stat-mini-value">{{ reservations|length }}</div>
+                        <div class="stat-mini-label">Бронювань</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Таби -->
+        <ul class="nav nav-tabs mb-3" id="profileTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-orders" type="button">
+                    <i class="bi bi-clock-history me-1"></i>Замовлення
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-reservations" type="button">
+                    <i class="bi bi-calendar-check me-1"></i>Бронювання
+                    {% if reservations|selectattr('status','equalto','Очікує')|list|length > 0 %}
+                        <span class="badge bg-warning text-dark">{{ reservations|selectattr('status','equalto','Очікує')|list|length }}</span>
+                    {% endif %}
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-reviews" type="button">
+                    <i class="bi bi-chat-quote-fill me-1"></i>Відгуки
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+
+            <!-- ТАБ: Замовлення -->
+            <div class="tab-pane fade show active" id="tab-orders">
+                <div class="profile-section">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0">Останні замовлення</h6>
+                        <a href="{{ url_for('my_orders') }}" class="btn btn-sm btn-outline-primary">Всі</a>
+                    </div>
+                    {% if orders %}
+                        {% for order in orders[:5] %}
+                        <div class="order-row">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="order-id">#{{ order.id }}</span>
+                                    <span class="text-muted ms-2 small">{{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <strong class="price-text">{{ "%.2f"|format(order.total_price) }} ₴</strong>
+                                    <span class="order-status-pill status-{{ order.status | lower | replace(' ','_') }}">
+                                        {{ order.status }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="order-items-preview mt-1">
+                                {% for item in order.order_items[:3] %}
+                                    <span class="item-chip">{{ item.dish.name }} ×{{ item.quantity }}</span>
+                                {% endfor %}
+                                {% if order.order_items|length > 3 %}
+                                    <span class="item-chip item-chip-more">+{{ order.order_items|length - 3 }} ще</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4 text-muted">
+                            <i class="bi bi-bag-x display-4 d-block mb-2 opacity-50"></i>
+                            Замовлень ще немає
+                            <br>
+                            <a href="{{ url_for('index') }}" class="btn btn-primary btn-sm mt-3">Переглянути меню</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- ТАБ: Бронювання -->
+            <div class="tab-pane fade" id="tab-reservations">
+                <div class="profile-section">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0">Мої бронювання</h6>
+                        <a href="{{ url_for('reservation') }}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-plus-circle"></i> Нове бронювання
+                        </a>
+                    </div>
+                    {% if reservations %}
+                        {% for res in reservations %}
+                        <div class="reservation-row">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <i class="bi bi-calendar3 text-primary"></i>
+                                        <strong>{{ res.date }}</strong>
+                                        <i class="bi bi-clock text-primary"></i>
+                                        <strong>{{ res.time }}</strong>
+                                        <i class="bi bi-people text-primary"></i>
+                                        <span>{{ res.guests }} ос.</span>
+                                    </div>
+                                    {% if res.comment %}
+                                        <p class="text-muted small mb-0">
+                                            <i class="bi bi-chat-left-text me-1"></i>{{ res.comment }}
+                                        </p>
+                                    {% endif %}
+                                    <small class="text-muted">Створено: {{ res.created_at.strftime('%d.%m.%Y %H:%M') }}</small>
+                                </div>
+                                <div class="d-flex flex-column align-items-end gap-2">
+                                    <span class="reservation-status-pill
+                                        {% if res.status == 'Підтверджено' %}status-confirmed
+                                        {% elif res.status == 'Скасовано' %}status-cancelled
+                                        {% else %}status-pending{% endif %}">
+                                        {{ res.status }}
+                                    </span>
+                                    {% if res.status == 'Очікує' %}
+                                    <form action="{{ url_for('cancel_reservation', reservation_id=res.id) }}" method="POST">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                        <button type="submit" class="btn btn-outline-danger btn-xs"
+                                                onclick="return confirm('Скасувати бронювання?')">
+                                            <i class="bi bi-x-circle"></i> Скасувати
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4 text-muted">
+                            <i class="bi bi-calendar-x display-4 d-block mb-2 opacity-50"></i>
+                            Бронювань ще немає
+                            <br>
+                            <a href="{{ url_for('reservation') }}" class="btn btn-primary btn-sm mt-3">
+                                <i class="bi bi-calendar-check"></i> Забронювати столик
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- ТАБ: Відгуки -->
+            <div class="tab-pane fade" id="tab-reviews">
+                <div class="profile-section">
+                    <h6 class="fw-bold mb-3">Мої відгуки</h6>
+                    {% if reviews %}
+                        {% for review in reviews %}
+                        <div class="review-row">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <a href="{{ url_for('dish_detail', dish_id=review.dish_id) }}"
+                                   class="fw-bold text-decoration-none">{{ review.dish.name }}</a>
+                                <div>
+                                    {% for i in range(1,6) %}
+                                        <i class="bi bi-star{% if i <= review.rating %}-fill text-warning{% else %} text-muted{% endif %}"></i>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <p class="text-muted mb-0 small mt-1">{{ review.text }}</p>
+                            <small class="text-muted">{{ review.created_at.strftime('%d.%m.%Y') }}</small>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4 text-muted">
+                            <i class="bi bi-star display-4 d-block mb-2 opacity-50"></i>
+                            Відгуків ще немає
+                            <br>
+                            <a href="{{ url_for('menu') }}" class="btn btn-primary btn-sm mt-3">Переглянути меню</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+.profile-card {
+    background: white; border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.1);
+    border: 1px solid rgba(102,126,234,.1);
+}
+.profile-avatar-wrap { position:relative; width:120px; height:120px; }
+.profile-avatar { width:120px; height:120px; border-radius:50%; object-fit:cover;
+    border:4px solid white; box-shadow:0 4px 15px rgba(102,126,234,.3); }
+.profile-avatar-letter { width:120px; height:120px; border-radius:50%;
+    background:linear-gradient(135deg,#667eea,#764ba2); color:white;
+    display:flex; align-items:center; justify-content:center;
+    font-size:3rem; font-weight:800; box-shadow:0 4px 15px rgba(102,126,234,.4); }
+.profile-avatar-edit { position:absolute; bottom:4px; right:4px; width:32px; height:32px;
+    background:linear-gradient(135deg,#667eea,#764ba2); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    color:white; font-size:.8rem; transition:transform .2s; text-decoration:none; }
+.profile-avatar-edit:hover { transform:scale(1.15); }
+.badge-role { display:inline-block; padding:4px 14px; border-radius:20px; font-weight:600; font-size:.85rem; }
+.badge-admin { background:#fff3cd; color:#856404; }
+.badge-user  { background:#e8f4fd; color:#004085; }
+.profile-info-row { display:flex; align-items:center; gap:8px; color:#6c757d; font-size:.9rem; margin-top:8px; justify-content:center; }
+.profile-info-row i { color:#667eea; }
+
+.stat-mini-card { background:white; border-radius:16px; padding:14px; display:flex; align-items:center; gap:12px;
+    box-shadow:0 4px 15px rgba(0,0,0,.07); border:1px solid rgba(102,126,234,.1); }
+.stat-mini-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    color:white; font-size:1.2rem; flex-shrink:0; }
+.stat-mini-value { font-weight:800; font-size:1.2rem; line-height:1.1; }
+.stat-mini-label { color:#6c757d; font-size:.8rem; }
+
+.profile-section { background:white; border-radius:16px; padding:20px;
+    box-shadow:0 4px 15px rgba(0,0,0,.07); border:1px solid rgba(102,126,234,.1); }
+.order-row { padding:12px 0; border-bottom:1px solid #f0f0f0; }
+.order-row:last-child { border-bottom:none; }
+.order-id { background:#f0f2ff; color:#667eea; padding:2px 8px; border-radius:8px; font-weight:700; font-size:.85rem; }
+.price-text { background:linear-gradient(135deg,#f7971e,#ffd200);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-weight:800; }
+.order-status-pill { padding:3px 10px; border-radius:20px; font-size:.78rem; font-weight:600; }
+.status-очікує    { background:#fff3cd; color:#856404; }
+.status-готується { background:#cce5ff; color:#004085; }
+.status-готове    { background:#d4edda; color:#155724; }
+.status-завершено { background:#d4edda; color:#155724; }
+.status-скасовано { background:#f8d7da; color:#721c24; }
+.order-items-preview { display:flex; flex-wrap:wrap; gap:4px; }
+.item-chip { background:#f0f2ff; color:#667eea; padding:2px 8px; border-radius:10px; font-size:.78rem; }
+.item-chip-more { background:#e9ecef; color:#6c757d; }
+
+/* Бронювання */
+.reservation-row { padding:14px 0; border-bottom:1px solid #f0f0f0; }
+.reservation-row:last-child { border-bottom:none; }
+.reservation-status-pill { padding:4px 12px; border-radius:20px; font-size:.78rem; font-weight:600; white-space:nowrap; }
+.status-pending   { background:#fff3cd; color:#856404; }
+.status-confirmed { background:#d4edda; color:#155724; }
+.status-cancelled { background:#f8d7da; color:#721c24; }
+.btn-xs { padding:2px 8px; font-size:.75rem; }
+
+.review-row { padding:10px 0; border-bottom:1px solid #f0f0f0; }
+.review-row:last-child { border-bottom:none; }
+
+.nav-tabs .nav-link { color:#6c757d; }
+.nav-tabs .nav-link.active { color:#667eea; font-weight:600; border-bottom-color:#667eea; }
+</style>
+{% endblock %}
